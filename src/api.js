@@ -10,22 +10,22 @@ export class ApiError extends Error {
   }
 }
 
-async function post(path, body, token) {
+async function request(method, path, body, token) {
   let response
   try {
     response = await fetch(`${API_URL}${path}`, {
-      method: 'POST',
+      method,
       headers: {
-        'Content-Type': 'application/json',
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: JSON.stringify(body),
+      body: body ? JSON.stringify(body) : undefined,
     })
   } catch {
     throw new ApiError(0, 'Could not reach the server. Please try again.')
   }
 
-  // Errors from the API are JSON with a "detail" message
+  // Errors from the API are JSON with a "detail" message. A successful delete has no body at all.
   const data = await response.json().catch(() => null)
   if (!response.ok) {
     const retryAfter = Number(response.headers.get('Retry-After')) || null
@@ -35,8 +35,14 @@ async function post(path, body, token) {
 }
 
 export const shorten = (longUrl, expiresAt, token) =>
-  post('/api/v1/links', { longUrl, expiresAt }, token)
+  request('POST', '/api/v1/links', { longUrl, expiresAt }, token)
 
-export const register = (email, password) => post('/api/v1/auth/register', { email, password })
+export const register = (email, password) => request('POST', '/api/v1/auth/register', { email, password })
 
-export const login = (email, password) => post('/api/v1/auth/login', { email, password })
+export const login = (email, password) => request('POST', '/api/v1/auth/login', { email, password })
+
+// One page of the signed-in user's own links, newest first. Pages start at 0.
+export const listLinks = (token, page, size) =>
+  request('GET', `/api/v1/links?page=${page}&size=${size}`, null, token)
+
+export const deleteLink = (token, code) => request('DELETE', `/api/v1/links/${code}`, null, token)

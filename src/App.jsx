@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Header from './components/Header.jsx'
 import ShortenForm from './components/ShortenForm.jsx'
 import AuthForm from './components/AuthForm.jsx'
+import MyLinks from './components/MyLinks.jsx'
 
 const STORAGE_KEY = 'brief.session'
 
@@ -14,7 +15,7 @@ function loadSession() {
 }
 
 export default function App() {
-  // view is "home", "login" or "register"
+  // view is "home", "login", "register" or "links"
   const [view, setView] = useState('home')
   const [session, setSession] = useState(loadSession)
 
@@ -36,6 +37,9 @@ export default function App() {
       <Header session={session} onNavigate={setView} onSignOut={signOut} />
       <main className="main">
         {view === 'home' && <ShortenForm token={session?.token} onNavigate={setView} />}
+        {view === 'links' && session && (
+          <MyLinks token={session.token} onSessionExpired={signOut} onNavigate={setView} />
+        )}
         {(view === 'login' || view === 'register') && (
           <AuthForm key={view} mode={view} onNavigate={setView} onSignedIn={signIn} />
         )}

@@ -9,6 +9,7 @@ export default function Header({ session, onNavigate, onSignOut }) {
       <nav className="nav">
         {session ? (
           <>
+            <button className="link-button" onClick={() => onNavigate('links')}>My links</button>
             <span className="nav-email">{session.email}</span>
             <button className="link-button" onClick={onSignOut}>Sign out</button>
           </>
