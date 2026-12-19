@@ -8,16 +8,18 @@ function hourLabel(isoHour) {
 export default function LinkStats({ token, link, onBack, onSessionExpired }) {
   const [stats, setStats] = useState(null)
   const [error, setError] = useState('')
+  const [unavailable, setUnavailable] = useState(false)   // analytics is not part of this deployment
 
   const load = useCallback(async () => {
     setError('')
+    setUnavailable(false)
     try {
       setStats(await getStats(token, link.code))
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) {
         onSessionExpired()
       } else if (e instanceof ApiError && e.status === 503) {
-        setError('Stats are unavailable right now. Try again in a moment.')
+        setUnavailable(true)
       } else {
         setError(e.message)
       }
@@ -37,13 +39,19 @@ export default function LinkStats({ token, link, onBack, onSessionExpired }) {
       <h1 className="headline headline-small stats-title">{link.shortUrl}</h1>
       <p className="hint stats-original">{link.longUrl}</p>
 
+      {unavailable && (
+        <p className="hint" role="status">
+          Click statistics are not available in this deployment. The analytics service
+          (Kafka and a stats database) runs locally and is not deployed here.
+        </p>
+      )}
       {error && (
         <p className="error" role="alert">
           {error}{' '}
           <button className="link-button" onClick={load}>Try again</button>
         </p>
       )}
-      {!stats && !error && <p className="hint">Loading stats…</p>}
+      {!stats && !error && !unavailable && <p className="hint">Loading stats…</p>}
 
       {stats && (
         <>

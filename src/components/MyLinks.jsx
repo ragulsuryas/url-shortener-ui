@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { ApiError, deleteLink, listLinks } from '../api.js'
 import LinkStats from './LinkStats.jsx'
 
+// Click statistics need analytics-service, which is not deployed. Set VITE_STATS_ENABLED=true to show them (local use)
+const STATS_ENABLED = import.meta.env.VITE_STATS_ENABLED === 'true'
+
 const PAGE_SIZE = 10
 
 function describeExpiry(expiresAt) {
@@ -100,7 +103,7 @@ export default function MyLinks({ token, onSessionExpired, onNavigate }) {
                 <span className="links-meta">{describeExpiry(link.expiresAt)}</span>
               </div>
               <div className="links-actions">
-                <button className="link-button" onClick={() => setSelected(link)}>Stats</button>
+                {STATS_ENABLED && <button className="link-button" onClick={() => setSelected(link)}>Stats</button>}
                 <button className="link-button" onClick={() => copy(link)}>
                   {copied === link.code ? 'Copied' : 'Copy'}
                 </button>
