@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ApiError, deleteLink, listLinks } from '../api.js'
+import LinkStats from './LinkStats.jsx'
 
 const PAGE_SIZE = 10
 
@@ -15,6 +16,7 @@ export default function MyLinks({ token, onSessionExpired, onNavigate }) {
   const [confirming, setConfirming] = useState(null) // code of the link waiting for a second click
   const [copied, setCopied] = useState(null)
   const [notice, setNotice] = useState('')
+  const [selected, setSelected] = useState(null) // the link whose stats are open
 
   const load = useCallback(async () => {
     try {
@@ -58,6 +60,17 @@ export default function MyLinks({ token, onSessionExpired, onNavigate }) {
     }
   }
 
+  if (selected) {
+    return (
+      <LinkStats
+        token={token}
+        link={selected}
+        onBack={() => setSelected(null)}
+        onSessionExpired={onSessionExpired}
+      />
+    )
+  }
+
   if (!data && !error) return <p className="hint">Loading your links…</p>
 
   const totalPages = data ? Math.max(1, Math.ceil(data.totalItems / PAGE_SIZE)) : 1
@@ -87,6 +100,7 @@ export default function MyLinks({ token, onSessionExpired, onNavigate }) {
                 <span className="links-meta">{describeExpiry(link.expiresAt)}</span>
               </div>
               <div className="links-actions">
+                <button className="link-button" onClick={() => setSelected(link)}>Stats</button>
                 <button className="link-button" onClick={() => copy(link)}>
                   {copied === link.code ? 'Copied' : 'Copy'}
                 </button>

@@ -10,6 +10,12 @@ export class ApiError extends Error {
   }
 }
 
+// App registers a function here. It is called when the server rejects a saved login token, so the user is signed out.
+let onUnauthorized = () => {}
+export function setUnauthorizedHandler(handler) {
+  onUnauthorized = handler
+}
+
 async function request(method, path, body, token) {
   let response
   try {
@@ -28,6 +34,11 @@ async function request(method, path, body, token) {
   // Errors from the API are JSON with a "detail" message. A successful delete has no body at all.
   const data = await response.json().catch(() => null)
   if (!response.ok) {
+    // A 401 while sending a token means the token is old or invalid
+    if (response.status === 401 && token) {
+      onUnauthorized()
+      throw new ApiError(401, 'Your session has expired. Please sign in again.')
+    }
     const retryAfter = Number(response.headers.get('Retry-After')) || null
     throw new ApiError(response.status, data?.detail ?? 'Something went wrong.', retryAfter)
   }
@@ -46,3 +57,6 @@ export const listLinks = (token, page, size) =>
   request('GET', `/api/v1/links?page=${page}&size=${size}`, null, token)
 
 export const deleteLink = (token, code) => request('DELETE', `/api/v1/links/${code}`, null, token)
+
+// Click numbers for one of the signed-in user's own links
+export const getStats = (token, code) => request('GET', `/api/v1/links/${code}/stats`, null, token)

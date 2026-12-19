@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { setUnauthorizedHandler } from './api.js'
 import Header from './components/Header.jsx'
 import ShortenForm from './components/ShortenForm.jsx'
 import AuthForm from './components/AuthForm.jsx'
@@ -31,6 +32,11 @@ export default function App() {
     setSession(null)
     setView('home')
   }
+
+  // Any call that the server rejects for a bad token signs the user out
+  useEffect(() => {
+    setUnauthorizedHandler(signOut)
+  }, [])
 
   return (
     <div className="page">

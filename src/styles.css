@@ -235,3 +235,22 @@ button, input, select { font: inherit; color: inherit; }
 @media (max-width: 520px) {
   .links-row { flex-direction: column; }
 }
+
+/* Link stats */
+.stats-title { margin: 16px 0 4px; overflow-wrap: anywhere; }
+.stats-original { overflow-wrap: anywhere; margin-bottom: 28px; }
+.stats-total { display: flex; align-items: baseline; gap: 10px; margin-bottom: 32px; }
+.stats-number { font-family: var(--serif, Georgia, serif); font-size: 56px; line-height: 1; }
+.stats-label { color: var(--muted); font-size: 15px; }
+.stats-heading { font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 28px 0 10px; }
+.chart { display: flex; align-items: flex-end; gap: 3px; height: 120px; border-bottom: 1px solid var(--line); }
+.chart-bar { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.chart-fill { width: 100%; min-height: 2px; background: var(--accent); border-radius: 2px 2px 0 0; opacity: 0.85; }
+.chart-bar:hover .chart-fill { opacity: 1; }
+.chart-axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-top: 6px; }
+.referrers { list-style: none; margin: 0 0 20px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.referrer { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; align-items: center; gap: 12px; font-size: 14px; }
+.referrer-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.referrer-bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+.referrer-bar span { display: block; height: 100%; background: var(--accent); }
+.referrer-count { color: var(--muted); min-width: 2ch; text-align: right; }
